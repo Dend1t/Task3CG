@@ -10,16 +10,19 @@ import java.nio.file.Path;
 public class Main {
 
     public static void main(String[] args) throws IOException {
-
-        Path fileName = Path.of("../../3DModels/Faceform/WrapHead.obj");
-        String fileContent = Files.readString(fileName);
-
-        System.out.println("Loading model ...");
-        Model model = ObjReader.read(fileContent);
-
-        System.out.println("Vertices: " + model.vertices.size());
-        System.out.println("Texture vertices: " + model.textureVertices.size());
-        System.out.println("Normals: " + model.normals.size());
-        System.out.println("Polygons: " + model.polygons.size());
+        try (var files = Files.walk(Path.of("3DModels"))) {
+            for (Path file : files.filter(p -> p.toString().toLowerCase().endsWith(".obj")).sorted().toList()) {
+                System.out.println("\nLoading: " + file);
+                try {
+                    Model model = ObjReader.read(file);
+                    System.out.println("Vertices: " + model.vertices.size()
+                            + ", Texture vertices: " + model.textureVertices.size()
+                            + ", Normals: " + model.normals.size()
+                            + ", Polygons: " + model.polygons.size());
+                } catch (Exception e) {
+                    System.out.println("Error: " + e.getMessage());
+                }
+            }
+        }
     }
 }
